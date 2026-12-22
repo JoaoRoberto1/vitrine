@@ -79,6 +79,8 @@ h1 em,h2 em{font-weight:500}
 .product-info h3{font-size:.9375rem;font-weight:500;line-height:1.5}
 .product-info h3 button{background:none;padding:0;text-align:left;font:inherit}
 .product-info h3 button:hover{text-decoration:underline;text-underline-offset:4px}
+.product-info h3 a:hover{text-decoration:underline;text-underline-offset:4px}
+.search-catalog-link{justify-self:start;font-size:.875rem;margin-top:14px}
 .product-price{font-size:.875rem;white-space:nowrap;padding-top:21px}
 .product-color{display:flex;align-items:center;gap:7px;font-size:.75rem;color:var(--muted);margin-top:9px}
 .color-dot{width:11px;height:11px;border-radius:50%;border:1px solid #b9b2a5;display:inline-block}

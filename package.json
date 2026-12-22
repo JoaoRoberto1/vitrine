@@ -1,8 +1,8 @@
 {
   "name": "vitrine",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "Loja fictícia de moda e acessórios — primeira etapa da experiência Vitrine.",
+  "description": "Loja fictícia de moda e acessórios — home, catálogo e páginas de produtos.",
   "type": "module",
   "scripts": {
     "dev": "node scripts/dev.mjs",

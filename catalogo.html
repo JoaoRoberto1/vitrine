@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f7f6f2">
+    <meta name="description" content="Explore a coleção Essenciais da Vitrine. Roupas, acessórios e calçados para acompanhar o seu jeito de viver.">
+    <title>A coleção Essenciais — Vitrine</title>
+    <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+    <link rel="preload" href="./assets/fonts/dm-sans.ttf" as="font" type="font/ttf" crossorigin>
+    <link rel="preload" href="./assets/fonts/cormorant-garamond.ttf" as="font" type="font/ttf" crossorigin>
+    <link rel="stylesheet" href="./styles.css">
+    <link rel="stylesheet" href="./catalog.css">
+    <script src="./app.js" type="module"></script>
+    <script src="./catalog.js" type="module"></script>
+  </head>
+  <body id="topo" class="catalog-page">
+    <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
+    <div class="announcement"><span>UM NOVO OLHAR PARA O ESSENCIAL</span><span class="announcement-detail">COLEÇÃO ESSENCIAIS · 2026</span></div>
+    <header class="site-header">
+      <div class="header-inner">
+        <button class="icon-button menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="main-nav"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 8h16M4 16h16" stroke="currentColor" stroke-width="1.5"/></svg></button>
+        <nav class="main-nav" id="main-nav" aria-label="Navegação principal"><a href="./catalogo.html">Novidades</a><a href="./catalogo.html?category=clothing">Roupas</a><a href="./catalogo.html?category=accessories">Acessórios</a></nav>
+        <a class="wordmark" href="./index.html" aria-label="Vitrine, início">vitrine<span>.</span></a>
+        <div class="header-actions"><a class="essence-link" href="./index.html#essencia">Nossa essência</a><button class="search-toggle" type="button" aria-label="Buscar peças"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="1.5"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="1.5"/></svg><span>Buscar</span></button></div>
+      </div>
+    </header>
+
+    <main id="conteudo" class="catalog-shell section-shell">
+      <nav class="catalog-breadcrumbs" aria-label="Caminho da página"><a href="./index.html">Início</a><span aria-hidden="true">/</span><span aria-current="page">A coleção</span></nav>
+      <section class="catalog-intro" aria-labelledby="catalog-title">
+        <div><p class="eyebrow">COLEÇÃO ESSENCIAIS</p><h1 id="catalog-title">Encontre o seu<br><em>essencial.</em></h1></div>
+        <div class="catalog-intro-note"><span class="catalog-star" aria-hidden="true">✳</span><p>Peças que conversam entre si.<br> Escolhas que conversam com você.</p><p>Explore texturas, formas e detalhes para dar espaço ao seu jeito de vestir.</p></div>
+      </section>
+
+      <section class="catalog-collection" aria-labelledby="catalog-results-title">
+        <div class="catalog-toolbar">
+          <div class="catalog-toolbar-start"><button type="button" class="catalog-filter-toggle" id="catalog-filter-toggle" aria-expanded="false" aria-controls="catalog-filters"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M4 17h16M8 4v6M16 14v6" stroke="currentColor" stroke-width="1.5"/></svg>Filtros <span id="catalog-filter-badge" hidden></span></button><p id="catalog-count" class="catalog-count" role="status" aria-live="polite" aria-atomic="true"></p></div>
+          <div class="catalog-sort"><label for="catalog-sort">Ordenar por</label><select id="catalog-sort"><option value="featured">Nossa seleção</option><option value="price-asc">Menor preço</option><option value="price-desc">Maior preço</option><option value="name">Nome: A–Z</option></select></div>
+        </div>
+        <div class="catalog-layout">
+          <aside class="catalog-filters" id="catalog-filters" aria-label="Filtros da coleção">
+            <form class="catalog-search-form" id="catalog-search-form" role="search">
+              <label for="catalog-search">Encontre uma peça</label>
+              <p class="catalog-field-hint" id="catalog-search-hint">Nome, cor ou material</p>
+              <div class="catalog-search-field"><input id="catalog-search" name="q" type="search" placeholder="Ex.: linho" maxlength="100" autocomplete="off" aria-describedby="catalog-search-hint"><button type="submit" aria-label="Aplicar busca"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="1.5"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="1.5"/></svg></button></div>
+            </form>
+            <fieldset class="catalog-category-field"><legend>Por categoria</legend><div id="catalog-categories"></div></fieldset>
+            <form id="catalog-price-form" class="catalog-price-form" novalidate>
+              <fieldset><legend>Faixa de preço</legend><div class="catalog-price-fields"><div><label for="catalog-min-price">De (R$)</label><input id="catalog-min-price" name="min" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" aria-describedby="catalog-price-error"></div><div><label for="catalog-max-price">Até (R$)</label><input id="catalog-max-price" name="max" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Sem limite" aria-describedby="catalog-price-error"></div></div></fieldset>
+              <p id="catalog-price-error" class="catalog-price-error" role="alert" hidden></p>
+              <button type="submit" class="catalog-price-apply">Aplicar preço</button>
+            </form>
+            <button class="catalog-reset" id="catalog-reset" type="button">Limpar filtros</button>
+            <p class="catalog-sidebar-note">Menos pressa.<br>Mais encontros com o seu estilo.</p>
+          </aside>
+          <div class="catalog-results">
+            <h2 class="catalog-visually-hidden" id="catalog-results-title" tabindex="-1">Peças da coleção</h2>
+            <div class="catalog-chips" id="catalog-chips" aria-label="Filtros aplicados" hidden></div>
+            <div class="product-grid catalog-grid" id="catalog-grid"></div>
+            <div class="catalog-empty" id="catalog-empty" hidden><span aria-hidden="true">✳</span><h2>A sua próxima peça<br>ainda pode estar <em>aqui.</em></h2><p>Não encontramos peças com essa combinação. Experimente outro termo ou ajuste os filtros para explorar a coleção.</p><button type="button" class="button button-dark" id="catalog-empty-reset">Ver todas as peças</button></div>
+            <p class="catalog-endnote" id="catalog-endnote">Você viu toda a seleção.<br><span>O essencial é aquilo que faz sentido para você.</span></p>
+          </div>
+        </div>
+      </section>
+      <noscript><p class="noscript-note">Ative o JavaScript para explorar a coleção e usar os filtros.</p></noscript>
+    </main>
+
+    <footer class="site-footer"><div class="footer-top section-shell"><a class="wordmark footer-wordmark" href="./index.html" aria-label="Vitrine, início">vitrine<span>.</span></a><p>Moda para todos<br>os seus dias.</p><nav aria-label="Navegação do rodapé"><a href="./catalogo.html">A coleção</a><a href="./index.html#essencia">Nossa essência</a><a href="#topo">Voltar ao topo</a></nav></div><div class="footer-bottom section-shell"><span>© 2026 Vitrine · Um projeto de Roberto Felix</span><span>Loja demonstrativa. Produtos e valores ilustrativos.</span></div></footer>
+    <dialog class="search-dialog" id="search-dialog" aria-labelledby="search-title"><div class="dialog-heading"><h2 id="search-title">O que combina com você?</h2><button class="icon-button close-dialog" type="button" aria-label="Fechar busca"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.5"/></svg></button></div><label for="search-input">Busque por peça, categoria ou cor</label><input id="search-input" type="search" placeholder="Experimente “linho” ou “bolsa”" autocomplete="off" maxlength="100"><p class="search-count" id="search-count" role="status"></p><div id="search-results" class="search-results"></div></dialog>
+  </body>
+</html>
