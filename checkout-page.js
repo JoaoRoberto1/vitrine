@@ -1,4 +1,5 @@
 import { cart } from "./cart-store.js";
+import { orderStore } from "./order-store.js";
 import { formatPrice } from "./products.js";
 import { DELIVERY_OPTIONS, PAYMENT_METHODS, calculateTotals, validateCheckout, createOrderReceipt, sanitizeReceipt, receiptStore } from "./checkout.js";
 
@@ -135,6 +136,12 @@ function renderReceipt(receipt, { persistent = true, cartPersistent = true, focu
   document.querySelector("#order-payment").textContent = `${payment.label} · simulado`;
   document.querySelector("#receipt-storage-note").hidden = persistent;
   document.querySelector("#order-cart-note").hidden = cartPersistent;
+  const orders = orderStore.getSnapshot();
+  const savedInPanel = orders.persistent && orders.orders.some((order) => order.id === receipt.id);
+  document.querySelector("#order-admin-note").hidden = savedInPanel;
+  const adminLink = document.querySelector("#view-order-admin");
+  adminLink.hidden = !savedInPanel;
+  adminLink.href = `./admin.html?view=orders&order=${encodeURIComponent(receipt.id)}`;
   if (focus) document.querySelector("#confirmation-title").focus();
 }
 
@@ -231,6 +238,7 @@ form.addEventListener("submit", (event) => {
       return;
     }
     const saved = receiptStore.save(receipt);
+    orderStore.addOrder(receipt);
     form.reset();
     showErrors({});
     const url = new URL(window.location.href);

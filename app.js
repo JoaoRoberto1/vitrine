@@ -2,6 +2,14 @@ import { products, catalogStore, formatPrice, matchesSearch } from "./products.j
 import { createProductCard } from "./storefront.js";
 import { cart } from "./cart-store.js";
 
+const footerNav = document.querySelector(".footer-top nav");
+if (footerNav && !footerNav.querySelector('a[href="./admin.html"]')) {
+  const adminLink = document.createElement("a");
+  adminLink.href = "./admin.html";
+  adminLink.textContent = "Painel demonstrativo";
+  footerNav.append(adminLink);
+}
+
 const cartLink = document.createElement("a");
 cartLink.href = "./carrinho.html";
 cartLink.className = "cart-link";

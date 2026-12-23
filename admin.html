@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f7f6f2">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="description" content="Estúdio Vitrine: painel local demonstrativo para acompanhar a coleção e seus pedidos simulados.">
+    <title>Visão geral · Estúdio Vitrine</title>
+    <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+    <link rel="preload" href="./assets/fonts/dm-sans.ttf" as="font" type="font/ttf" crossorigin>
+    <link rel="preload" href="./assets/fonts/cormorant-garamond.ttf" as="font" type="font/ttf" crossorigin>
+    <link rel="stylesheet" href="./styles.css">
+    <link rel="stylesheet" href="./admin.css">
+    <script src="./admin.js" type="module"></script>
+  </head>
+  <body class="admin-page">
+    <a class="skip-link" href="#admin-main">Ir para o conteúdo</a>
+    <button class="admin-menu-overlay" id="admin-menu-overlay" type="button" aria-label="Fechar menu de navegação" hidden></button>
+
+    <aside class="admin-sidebar" id="admin-sidebar" aria-label="Menu do estúdio">
+      <a class="admin-brand" href="?view=overview" data-admin-view="overview" aria-label="Estúdio Vitrine, visão geral">
+        <span class="wordmark">vitrine<span>.</span></span>
+        <span class="admin-brand-caption">ESTÚDIO</span>
+      </a>
+      <p class="admin-nav-caption">SEU ESPAÇO DE GESTÃO</p>
+      <nav class="admin-nav" aria-label="Navegação do painel">
+        <a href="?view=overview" data-admin-view="overview" aria-current="page">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="3.5" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="14.5" y="3.5" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="3.5" y="14.5" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="14.5" y="14.5" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.5"/></svg>
+          <span>Visão geral</span>
+        </a>
+        <a href="?view=products" data-admin-view="products">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m8 3-5 3 2 5 3-1v11h8V10l3 1 2-5-5-3a4 4 0 0 1-8 0Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+          <span>Produtos</span>
+        </a>
+        <a href="?view=orders" data-admin-view="orders">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 7h12l1 14H5L6 7Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M9 8V6a3 3 0 0 1 6 0v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <span>Pedidos</span><span class="admin-nav-count" id="sidebar-order-count">0</span>
+        </a>
+      </nav>
+      <div class="admin-sidebar-note">
+        <span class="admin-note-label">FEITO PARA EXPLORAR</span>
+        <p>Uma visão dos bastidores<br>da sua Vitrine.</p>
+        <span class="admin-local-note"><span aria-hidden="true"></span>Dados neste navegador</span>
+      </div>
+    </aside>
+
+    <div class="admin-workspace">
+      <header class="admin-topbar">
+        <div class="admin-topbar-start">
+          <button class="admin-icon-button admin-menu-toggle" id="admin-menu-toggle" type="button" aria-label="Abrir menu" aria-controls="admin-sidebar" aria-expanded="false">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </button>
+          <p class="admin-breadcrumb"><span>Estúdio</span><span class="admin-breadcrumb-separator" aria-hidden="true">/</span><span id="admin-breadcrumb">Visão geral</span></p>
+        </div>
+        <div class="admin-topbar-actions">
+          <a class="admin-store-link" href="./index.html" target="_blank" rel="noopener">Ver loja <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M10 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="admin-sr-only">, abre em outra aba</span></a>
+          <span class="admin-avatar" aria-hidden="true">RF</span>
+        </div>
+      </header>
+
+      <main class="admin-main" id="admin-main">
+        <div class="admin-page-heading">
+          <div><p class="admin-eyebrow">POR TRÁS DA VITRINE</p><h1 id="admin-title" tabindex="-1">Visão geral</h1><p class="admin-description" id="admin-description">Um olhar sobre a loja, os pedidos e o que vem por aí.</p></div>
+          <span class="admin-demo-badge"><span aria-hidden="true"></span>Ambiente demonstrativo</span>
+        </div>
+        <p class="admin-feedback" id="admin-feedback" role="status" hidden></p>
+        <p class="admin-storage-note" id="admin-storage-note" hidden>O armazenamento deste navegador está indisponível. As alterações ficam apenas nesta página e serão perdidas ao recarregá-la.</p>
+
+        <section id="overview-view" aria-label="Visão geral da loja">
+          <div class="admin-overview-heading"><h2 class="admin-section-label">A loja em números</h2><div class="admin-period-control"><label for="overview-period">Período</label><select id="overview-period"><option value="7" selected>Últimos 7 dias</option><option value="30">Últimos 30 dias</option></select></div></div>
+          <div class="admin-metrics">
+            <article class="metric-card"><p class="metric-label">Receita simulada</p><p class="metric-value" id="metric-revenue">—</p><p class="metric-note">Pedidos não cancelados</p></article>
+            <article class="metric-card"><p class="metric-label">Pedidos</p><p class="metric-value" id="metric-orders">—</p><p class="metric-note">Recebidos no período</p></article>
+            <article class="metric-card"><p class="metric-label">Ticket médio</p><p class="metric-value" id="metric-ticket">—</p><p class="metric-note">Por pedido não cancelado</p></article>
+            <article class="metric-card"><p class="metric-label">Produtos visíveis</p><p class="metric-value" id="metric-products">—</p><p class="metric-note">Na coleção atual</p></article>
+          </div>
+
+          <div class="admin-overview-grid">
+            <section class="admin-panel admin-sales-panel" aria-labelledby="sales-title">
+              <div class="admin-panel-heading"><div><h2 id="sales-title">Vendas simuladas</h2><p id="chart-period-label">Últimos 7 dias</p></div><span class="admin-chart-legend"><span aria-hidden="true"></span>Receita</span></div>
+              <p class="admin-chart-total" id="chart-total">—</p>
+              <div class="revenue-chart" id="revenue-chart" role="group" aria-label="Receita simulada por dia"></div>
+              <p class="admin-chart-note">Uma perspectiva diária dos pedidos de demonstração.</p>
+            </section>
+
+            <section class="admin-collection-card" aria-labelledby="collection-focus-title">
+              <div class="admin-collection-image"><img src="./assets/images/linen-shirt-olive.png" alt="Camisa de linho na cor oliva, parte da coleção Essenciais." width="1024" height="1536"><span>COLEÇÃO EM FOCO</span></div>
+              <div class="admin-collection-copy"><h2 id="collection-focus-title">O essencial<br> tem seu lugar.</h2><p>6 peças. Uma coleção feita<br> para acompanhar todos os dias.</p><a href="?view=products" data-admin-view="products">Gerenciar coleção</a></div>
+            </section>
+          </div>
+
+          <section class="admin-panel admin-recent-panel" aria-labelledby="recent-title">
+            <div class="admin-panel-heading"><div><h2 id="recent-title">Pedidos recentes</h2><p>Os últimos movimentos da loja.</p></div><a class="admin-inline-link" href="?view=orders" data-admin-view="orders">Ver todos</a></div>
+            <div class="admin-table-scroll" tabindex="0" role="region" aria-label="Tabela de pedidos recentes"><table class="admin-table admin-recent-table"><thead><tr><th scope="col">Pedido</th><th scope="col">Data</th><th scope="col">Peças</th><th scope="col">Total</th><th scope="col">Status</th><th scope="col"><span class="admin-sr-only">Ações</span></th></tr></thead><tbody id="recent-orders"></tbody></table></div>
+          </section>
+        </section>
+
+        <section id="products-view" aria-label="Gerenciar produtos" hidden>
+          <div class="admin-panel">
+            <div class="admin-filter-bar">
+              <div class="admin-search-field"><label class="admin-sr-only" for="product-search">Buscar produtos</label><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="1.5"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><input id="product-search" type="search" placeholder="Buscar na coleção" maxlength="100" autocomplete="off"></div>
+              <div class="admin-filter-select"><label for="product-status">Visibilidade</label><select id="product-status"><option value="all">Todos os produtos</option><option value="active">Visíveis na loja</option><option value="hidden">Ocultos na loja</option></select></div>
+            </div>
+            <div class="admin-table-caption"><p id="product-count" role="status">Carregando coleção…</p><span>Coleção Essenciais</span></div>
+            <div class="admin-table-scroll" tabindex="0" role="region" aria-label="Tabela de produtos"><table class="admin-table admin-products-table"><thead><tr><th scope="col">Produto</th><th scope="col">Categoria</th><th scope="col">Preço</th><th scope="col">Status</th><th scope="col">Ações</th></tr></thead><tbody id="admin-products"></tbody></table></div>
+            <div class="admin-empty" id="products-empty" hidden><h2>Nenhuma peça por aqui.</h2><p>Tente outro nome ou ajuste a visibilidade para encontrar o que procura.</p><button class="admin-button admin-button-secondary" id="clear-product-filters" type="button">Limpar filtros</button></div>
+          </div>
+          <p class="admin-view-note">As alterações ficam salvas neste navegador e aparecem na loja demonstrativa.</p>
+        </section>
+
+        <section id="orders-view" aria-label="Acompanhar pedidos" hidden>
+          <div class="admin-panel">
+            <div class="admin-filter-bar">
+              <div class="admin-search-field"><label class="admin-sr-only" for="order-search">Buscar pedidos</label><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="1.5"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><input id="order-search" type="search" placeholder="Buscar número do pedido" maxlength="100" autocomplete="off"></div>
+              <div class="admin-filter-select"><label for="order-status">Status</label><select id="order-status"><option value="all">Todos os status</option><option value="new">Novo</option><option value="preparing">Em preparação</option><option value="shipped">Enviado</option><option value="delivered">Concluído</option><option value="cancelled">Cancelado</option></select></div>
+            </div>
+            <div class="admin-table-caption"><p id="order-count" role="status">Carregando pedidos…</p><span>Pedidos demonstrativos</span></div>
+            <div class="admin-table-scroll" tabindex="0" role="region" aria-label="Tabela de pedidos"><table class="admin-table admin-orders-table"><thead><tr><th scope="col">Pedido</th><th scope="col">Data</th><th scope="col">Peças</th><th scope="col">Total</th><th scope="col">Status</th><th scope="col">Ações</th></tr></thead><tbody id="admin-orders"></tbody></table></div>
+            <div class="admin-empty" id="orders-empty" hidden><h2>Nenhum pedido encontrado.</h2><p>Tente outro número ou ajuste o status para ampliar sua busca.</p><button class="admin-button admin-button-secondary" id="clear-order-filters" type="button">Limpar filtros</button></div>
+          </div>
+          <p class="admin-view-note">Pedidos simulados para explorar o fluxo da loja, sem dados pessoais.</p>
+        </section>
+
+        <footer class="admin-footer"><span>Vitrine · Estúdio</span><span>Um projeto de Roberto Felix</span></footer>
+      </main>
+    </div>
+
+    <dialog class="admin-editor" id="product-editor" aria-labelledby="product-editor-title">
+      <form id="product-editor-form" novalidate>
+        <div class="admin-dialog-heading"><div><p class="admin-eyebrow">A SUA COLEÇÃO</p><h2 id="product-editor-title">Editar produto</h2></div><button class="admin-icon-button" type="button" data-close-dialog aria-label="Fechar edição do produto"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button></div>
+        <div class="admin-editor-content">
+          <div class="admin-editor-preview"><img id="editor-image" src="./assets/images/linen-shirt.png" alt="" width="1024" height="1536"><p id="editor-category"></p></div>
+          <div class="admin-editor-fields">
+            <div class="admin-field"><label for="editor-name">Nome da peça</label><input id="editor-name" name="editor-name" type="text" maxlength="100" required aria-describedby="editor-name-error"><p class="admin-field-error" id="editor-name-error" hidden></p></div>
+            <div class="admin-field"><label for="editor-price">Preço <span>(R$)</span></label><input id="editor-price" name="editor-price" type="text" inputmode="decimal" maxlength="16" placeholder="0,00" required aria-describedby="editor-price-error"><p class="admin-field-error" id="editor-price-error" hidden></p></div>
+            <div class="admin-field"><label for="editor-description">Descrição</label><textarea id="editor-description" name="editor-description" rows="4" maxlength="1200" required aria-describedby="editor-description-error"></textarea><p class="admin-field-error" id="editor-description-error" hidden></p></div>
+            <label class="admin-checkbox-field" for="editor-active"><input id="editor-active" name="editor-active" type="checkbox"><span>Visível na loja<span class="admin-field-hint">Desmarque para ocultar a peça da coleção.</span></span></label>
+          </div>
+        </div>
+        <p class="admin-dialog-error" id="product-editor-error" role="alert" hidden></p>
+        <div class="admin-dialog-actions"><button class="admin-button admin-button-secondary" type="button" data-close-dialog>Cancelar</button><button class="admin-button admin-button-primary" type="submit">Salvar alterações</button></div>
+      </form>
+    </dialog>
+
+    <dialog class="admin-order-drawer" id="order-detail" aria-labelledby="order-detail-title">
+      <div class="admin-dialog-heading"><div><p class="admin-eyebrow">DETALHES DO PEDIDO</p><h2 id="order-detail-title" tabindex="-1">Pedido</h2></div><button class="admin-icon-button" type="button" data-close-dialog aria-label="Fechar detalhes do pedido"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button></div>
+      <div class="admin-order-content">
+        <div class="admin-order-meta"><div id="order-detail-status"></div><p id="order-detail-date"></p></div>
+        <p class="admin-order-source" id="order-detail-source"></p>
+        <section class="admin-order-section" aria-labelledby="order-items-title"><h3 id="order-items-title">Peças escolhidas</h3><ol class="admin-detail-items" id="order-detail-items"></ol></section>
+        <section class="admin-order-section" aria-labelledby="order-summary-title"><h3 id="order-summary-title">Resumo do pedido</h3><dl class="admin-order-summary"><div><dt>Subtotal</dt><dd id="detail-subtotal">—</dd></div><div><dt>Frete</dt><dd id="detail-shipping">—</dd></div><div class="admin-order-total"><dt>Total</dt><dd id="detail-total">—</dd></div></dl><dl class="admin-order-info"><div><dt>Entrega</dt><dd id="detail-delivery">—</dd></div><div><dt>Pagamento</dt><dd id="detail-payment">—</dd></div></dl></section>
+        <section class="admin-order-section admin-status-section" aria-labelledby="order-progress-title"><h3 id="order-progress-title">Acompanhar o pedido</h3><div class="admin-field"><label for="next-order-status">Próximo status</label><select id="next-order-status"></select></div><p class="admin-status-note" id="order-status-note"></p><button class="admin-button admin-button-primary" id="save-order-status" type="button">Atualizar status</button><p class="admin-feedback" id="order-detail-feedback" role="status" hidden></p></section>
+        <p class="admin-order-disclaimer">Este pedido é demonstrativo. As mudanças de status são salvas apenas neste navegador.</p>
+      </div>
+    </dialog>
+
+    <noscript><p class="admin-noscript">Ative o JavaScript para explorar o painel demonstrativo da Vitrine.</p></noscript>
+  </body>
+</html>

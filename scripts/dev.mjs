@@ -7,11 +7,11 @@ const root = await realpath(fileURLToPath(new URL("../", import.meta.url)));
 const host = "127.0.0.1";
 const port = 3002;
 const publicFiles = new Set([
-  "/index.html", "/catalogo.html", "/produto.html", "/carrinho.html", "/checkout.html",
-  "/styles.css", "/catalog.css", "/product.css", "/cart.css", "/checkout.css",
-  "/product-data.js",
+  "/index.html", "/catalogo.html", "/produto.html", "/carrinho.html", "/checkout.html", "/admin.html",
+  "/styles.css", "/catalog.css", "/product.css", "/cart.css", "/checkout.css", "/admin.css",
   "/app.js", "/products.js", "/storefront.js", "/catalog.js", "/product.js",
   "/cart-store.js", "/cart-page.js", "/checkout.js", "/checkout-page.js",
+  "/admin.js", "/product-data.js", "/order-store.js", "/order-fixtures.js",
 ]);
 const privateDirectories = new Set(["node_modules", "scripts", "docs"]);
 const contentTypes = new Map([
