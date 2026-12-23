@@ -246,3 +246,40 @@ test("notifies changes, supports unsubscribe, and snapshots cannot mutate stored
   store.addItem(bag);
   assert.equal(changes.length, 2);
 });
+
+test("checkout clears only the reviewed selection and cannot be submitted twice", () => {
+  const storage = memoryStorage();
+  const store = createCartStore({ storage });
+  store.addItem(shirt);
+  store.addItem(bag);
+  const reviewed = store.getSnapshot();
+  const changes = [];
+  store.subscribe((snapshot) => changes.push(snapshot));
+  assert.equal(store.completeCheckout(reviewed.items).ok, true);
+  assert.equal(store.getSnapshot().itemCount, 0);
+  assert.equal(createCartStore({ storage }).getSnapshot().itemCount, 0);
+  assert.equal(changes.length, 1);
+  assert.equal(store.completeCheckout(reviewed.items).code, "cart_changed");
+});
+
+test("checkout preserves a newer selection saved by another tab", () => {
+  const storage = memoryStorage();
+  const firstTab = createCartStore({ storage });
+  firstTab.addItem(shirt);
+  const reviewed = firstTab.getSnapshot();
+  const otherTab = createCartStore({ storage });
+  otherTab.addItem(bag);
+  assert.equal(firstTab.completeCheckout(reviewed.items).code, "cart_changed");
+  assert.equal(createCartStore({ storage }).getSnapshot().itemCount, 2);
+  const updatedReview = firstTab.getSnapshot();
+  assert.equal(firstTab.completeCheckout(updatedReview.items).ok, true);
+});
+
+test("checkout remains available in memory when storage is blocked", () => {
+  const store = createCartStore({ storage: null });
+  store.addItem(shirt);
+  const result = store.completeCheckout(store.getSnapshot().items);
+  assert.equal(result.ok, true);
+  assert.equal(result.persistent, false);
+  assert.equal(store.getSnapshot().itemCount, 0);
+});

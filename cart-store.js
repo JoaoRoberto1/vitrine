@@ -171,6 +171,20 @@ export function createCartStore(options = {}) {
     return () => listeners.delete(listener);
   }
 
+  function completeCheckout(expectedItems) {
+    refresh();
+    const expected = Array.isArray(expectedItems)
+      ? expectedItems.map(({ productId, colorId, size, quantity }) => ({ productId, colorId, size, quantity }))
+      : [];
+    if (!items.length || serialize(items) !== serialize(expected)) {
+      return failure("cart_changed", "Seu carrinho mudou. Confira o resumo atualizado antes de confirmar.");
+    }
+    items = [];
+    persist();
+    notify();
+    return { ok: true, code: "completed", persistent };
+  }
+
   refresh();
   eventTarget?.addEventListener("storage", (event) => {
     if (event.key !== null && event.key !== CART_STORAGE_KEY) return;
@@ -179,7 +193,7 @@ export function createCartStore(options = {}) {
   });
   eventTarget?.addEventListener("pageshow", () => refresh());
 
-  return { getSnapshot, addItem, setQuantity, removeItem, subscribe, refresh };
+  return { getSnapshot, addItem, setQuantity, removeItem, subscribe, refresh, completeCheckout };
 }
 
 export const cart = createCartStore();

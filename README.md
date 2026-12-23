@@ -4,13 +4,15 @@ Loja fictícia de moda e acessórios, criada em etapas para o portfólio de Robe
 
 ## Etapa atual
 
-A terceira etapa adiciona o carrinho à home editorial, ao catálogo e às páginas individuais. A coleção tem seis produtos fictícios: camisa, bolsa, calça, vestido, argolas e sandálias.
+A quarta etapa adiciona o checkout demonstrativo e a confirmação do pedido à home editorial, ao catálogo e ao carrinho. A coleção tem seis produtos fictícios: camisa, bolsa, calça, vestido, argolas e sandálias.
 
 O catálogo oferece busca, categorias, faixa de preço e ordenação. Os filtros ficam na URL, permitindo recarregar, compartilhar ou voltar do produto mantendo a seleção. Cada produto tem composição, cuidados, seleção de cor e tamanho, disponibilidade ilustrativa, ampliação da foto e peças relacionadas. Camisa e bolsa possuem duas cores fotografadas; roupas e calçados têm guia de medidas.
 
 O carrinho separa combinações de produto, cor e tamanho, permite alterar quantidades, remover uma peça e desfazer a última remoção. O contador do menu e o total acompanham as alterações. Os itens ficam salvos neste navegador e são sincronizados entre abas da mesma origem. Há um limite demonstrativo de dez unidades por combinação.
 
-Esta versão serve para revisar a navegação e a escolha das peças. Produtos, preços, imagens, medidas e disponibilidade são ilustrativos. Não há checkout, compra real, pagamento, conta de cliente ou envio de pedidos.
+O checkout permite preencher dados fictícios, validar contato e endereço, escolher entrega padrão ou expressa e simular uma forma de pagamento. O frete padrão custa R$ 19,90 e é grátis a partir de R$ 499 em produtos; o expresso custa R$ 34,90. A confirmação gera um número de demonstração, apresenta as peças e os totais e esvazia a seleção revisada. Alterações no carrinho entre a revisão e a confirmação pedem uma nova conferência.
+
+Esta versão serve para revisar o fluxo da loja. Produtos, preços, imagens, medidas, disponibilidade, fretes e prazos são ilustrativos. Não há compra real, processamento de pagamento, conta de cliente, envio de e-mail ou de pedidos.
 
 ## Executar localmente
 
@@ -31,6 +33,8 @@ O servidor é exclusivo para desenvolvimento local, escuta apenas em `127.0.0.1`
 - `produto.html` e `product.js`: detalhes e escolhas de cada peça.
 - `carrinho.html`, `cart-page.js` e `cart.css`: itens, quantidades, resumo e remoção com desfazer.
 - `cart-store.js`: validação das variantes, totais em centavos e persistência local.
+- `checkout.html`, `checkout-page.js` e `checkout.css`: formulário, resumo e confirmação demonstrativa.
+- `checkout.js`: validação dos campos, regras de frete e recibo da demonstração.
 - `products.js`: dados compartilhados da coleção, variantes e busca.
 - `storefront.js`: cartões de produto usados nas três páginas.
 - `styles.css`, `catalog.css` e `product.css`: estilos compartilhados e específicos.
@@ -38,12 +42,17 @@ O servidor é exclusivo para desenvolvimento local, escuta apenas em `127.0.0.1`
 - `assets/`: imagens e demais arquivos públicos.
 - `scripts/dev.mjs`: servidor de prévia local.
 - `tests/cart-store.test.js`: testes da lógica e da persistência do carrinho com Node.js.
+- `tests/checkout.test.js`: testes de validação, frete e recibos com Node.js.
 
 ## Dados do carrinho
 
-Somente identificadores, tamanho e quantidade são gravados na chave `vitrine:cart:v1` do `localStorage`. Nome, imagem, disponibilidade e preço vêm do catálogo; os totais são recalculados em centavos. Nenhum dado pessoal ou de pagamento é solicitado.
+Somente identificadores, tamanho e quantidade são gravados na chave `vitrine:cart:v1` do `localStorage`. Nome, imagem, disponibilidade e preço vêm do catálogo; os totais são recalculados em centavos.
 
 Entradas inválidas ou variantes indisponíveis são descartadas na leitura. Se o armazenamento estiver bloqueado, o carrinho continua em memória na página atual, com aviso de que os itens não serão mantidos ao navegar ou recarregar. O endereço `localhost` tem armazenamento separado de `127.0.0.1`; para manter as escolhas, use sempre o mesmo endereço.
+
+O checkout orienta o uso de dados fictícios e oferece preenchimento de exemplo. Nome, e-mail e endereço são usados apenas para validar o formulário, não são enviados nem gravados pela aplicação e são limpos na confirmação. Não há campos de CPF, cartão, senha, código Pix ou pagamento real.
+
+O último recibo fica em `sessionStorage`, na chave `vitrine:receipt:v1`, para poder recarregar a confirmação na mesma aba. Ele contém apenas o identificador, data, peças, quantidades, valores e as opções simuladas de entrega e pagamento. Os valores são reconstruídos a partir do catálogo da demonstração. Dados de contato e endereço não integram o recibo. Se o armazenamento da sessão falhar, a confirmação funciona na página atual e avisa sobre a limitação. Um link de recibo sem a sessão correspondente apresenta um estado de indisponibilidade.
 
 Execute os testes da lógica com:
 
@@ -63,7 +72,9 @@ A interface foi conferida no Chromium em larguras de 320 a 1920 pixels. Foram ve
 
 Nas seis páginas de produto foram conferidos carregamento das fotos, escolha de cores e tamanhos, tamanhos indisponíveis, recarregamento, links inválidos, guia de medidas, ampliação da imagem e retorno do foco após fechar os diálogos. A busca global também foi conferida nas três páginas. Não foram encontrados erros de JavaScript, requisições de arquivos com falha ou rolagem horizontal nas larguras testadas.
 
-O carrinho passou por 15 testes automatizados da lógica e da persistência. No Chromium, foram conferidos adição por variante, tamanho obrigatório, quantidades e limites, totais, remoção e desfazer, estado vazio, recarregamento, sincronização entre abas, histórico, recuperação de dados inválidos e armazenamento bloqueado. A página foi revisada de 320 a 1920 pixels, incluindo menu, busca e preservação do foco ao alterar ou remover itens, sem erros de JavaScript ou rolagem horizontal.
+O carrinho e o checkout passaram por 37 testes automatizados da lógica e da persistência. No Chromium, foram conferidos adição por variante, tamanho obrigatório, quantidades e limites, totais, remoção e desfazer, estado vazio, recarregamento, sincronização entre abas, histórico, recuperação de dados inválidos e armazenamento bloqueado. A página do carrinho foi revisada de 320 a 1920 pixels, incluindo menu, busca e preservação do foco ao alterar ou remover itens, sem erros de JavaScript ou rolagem horizontal.
+
+No checkout foram conferidos campos obrigatórios, preenchimento fictício, CEP, opções de entrega e pagamento, frete grátis, cálculo dos totais, atualização entre abas e confirmação de uma seleção modificada. A confirmação foi testada com recarregamento, envio repetido do formulário, recibos ausentes ou corrompidos e armazenamento local ou de sessão bloqueado. Foram verificadas a limpeza do carrinho e dos campos pessoais, a ausência de dados pessoais no recibo, a preservação dos avisos no histórico e a apresentação em larguras de 320 a 1920 pixels, sem erros de JavaScript ou rolagem horizontal.
 
 As capturas e os scripts temporários de revisão ficam em `.preview/`, pasta ignorada pelo Git. A verificação foi feita com Chromium; outros navegadores e dispositivos físicos ainda não foram testados.
 
@@ -71,8 +82,7 @@ As capturas e os scripts temporários de revisão ficam em `.preview/`, pasta ig
 
 As etapas abaixo estão planejadas e ainda não estão implementadas:
 
-1. Checkout de demonstração e confirmação do pedido.
-2. Administração de produtos e pedidos.
-3. Preparação das capturas finais para o portfólio.
+1. Administração de produtos e pedidos.
+2. Preparação das capturas finais para o portfólio.
 
 Cada etapa deve ser revisada antes de ampliar o escopo. Commits e pushes são feitos somente quando solicitados.

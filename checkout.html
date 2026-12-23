@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f7f6f2">
+    <meta name="description" content="Experimente a finalização de um pedido fictício da Vitrine. Uma demonstração, sem cobranças ou entregas reais.">
+    <title>Um último toque — Vitrine</title>
+    <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+    <link rel="preload" href="./assets/fonts/dm-sans.ttf" as="font" type="font/ttf" crossorigin>
+    <link rel="preload" href="./assets/fonts/cormorant-garamond.ttf" as="font" type="font/ttf" crossorigin>
+    <link rel="stylesheet" href="./styles.css">
+    <link rel="stylesheet" href="./checkout.css">
+    <script src="./app.js" type="module"></script>
+    <script src="./checkout-page.js" type="module"></script>
+  </head>
+  <body id="topo" class="checkout-page">
+    <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
+    <div class="announcement"><span>UM NOVO OLHAR PARA O ESSENCIAL</span><span class="announcement-detail">COLEÇÃO ESSENCIAIS · 2026</span></div>
+    <header class="site-header">
+      <div class="header-inner">
+        <button class="icon-button menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="main-nav"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 8h16M4 16h16" stroke="currentColor" stroke-width="1.5"/></svg></button>
+        <nav class="main-nav" id="main-nav" aria-label="Navegação principal"><a href="./catalogo.html">Novidades</a><a href="./catalogo.html?category=clothing">Roupas</a><a href="./catalogo.html?category=accessories">Acessórios</a></nav>
+        <a class="wordmark" href="./index.html" aria-label="Vitrine, início">vitrine<span>.</span></a>
+        <div class="header-actions"><a class="essence-link" href="./index.html#essencia">Nossa essência</a><button class="search-toggle" type="button" aria-label="Buscar peças"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="1.5"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="1.5"/></svg><span>Buscar</span></button></div>
+      </div>
+    </header>
+
+    <main id="conteudo" class="checkout-shell section-shell">
+      <nav class="checkout-breadcrumbs" aria-label="Caminho da página"><a href="./index.html">Início</a><span aria-hidden="true">/</span><a href="./carrinho.html">Carrinho</a><span aria-hidden="true">/</span><span aria-current="page">Finalização</span></nav>
+
+      <div class="checkout-intro" id="checkout-intro">
+        <div><p class="eyebrow">QUASE TUDO PRONTO</p><h1 id="checkout-title" tabindex="-1">Um último <br><em>toque.</em></h1></div>
+        <div class="checkout-intro-note"><span class="checkout-demo-tag">EXPERIÊNCIA DEMONSTRATIVA</span><p>Suas escolhas, do seu jeito. <br>Experimente os últimos detalhes <br>de um pedido na Vitrine.</p></div>
+      </div>
+
+      <p class="checkout-notice" id="checkout-feedback" role="status" aria-live="polite" aria-atomic="true" hidden></p>
+      <div class="checkout-notice checkout-error-summary" id="checkout-error-summary" role="alert" tabindex="-1" hidden></div>
+      <p class="checkout-notice checkout-storage-note" id="checkout-storage-note" role="status" hidden>O armazenamento deste navegador está indisponível. Esta demonstração ficará disponível somente enquanto a página estiver aberta.</p>
+
+      <div class="checkout-layout" id="checkout-layout" hidden>
+        <form id="checkout-form" class="checkout-form" novalidate autocomplete="off" aria-describedby="checkout-demo-note">
+          <div class="checkout-form-intro"><p id="checkout-demo-note">Use dados fictícios. Nenhuma cobrança ou envio será realizado.</p><button id="fill-demo" type="button">Preencher com dados fictícios</button></div>
+
+          <fieldset class="checkout-section">
+            <legend><span class="checkout-step-number" aria-hidden="true">01</span> Seu contato</legend>
+            <p class="checkout-section-note">Todos os campos são obrigatórios, exceto o complemento.</p>
+            <div class="checkout-fields">
+              <div class="checkout-field"><label for="fullName">Nome completo</label><input id="fullName" name="fullName" type="text" autocomplete="off" maxlength="100" required aria-describedby="fullName-error"><p class="field-error" id="fullName-error" hidden></p></div>
+              <div class="checkout-field"><label for="email">E-mail</label><input id="email" name="email" type="email" inputmode="email" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="254" required aria-describedby="email-error"><p class="field-error" id="email-error" hidden></p></div>
+            </div>
+          </fieldset>
+
+          <fieldset class="checkout-section">
+            <legend><span class="checkout-step-number" aria-hidden="true">02</span> Endereço de entrega</legend>
+            <p class="checkout-section-note">Um endereço fictício para completar a experiência.</p>
+            <div class="checkout-fields checkout-address-fields">
+              <div class="checkout-field field-postal"><label for="postalCode">CEP</label><input id="postalCode" name="postalCode" type="text" inputmode="numeric" autocomplete="off" maxlength="9" placeholder="00000-000" required aria-describedby="postalCode-error"><p class="field-error" id="postalCode-error" hidden></p></div>
+              <div class="checkout-field field-street"><label for="street">Rua ou avenida</label><input id="street" name="street" type="text" autocomplete="off" maxlength="120" required aria-describedby="street-error"><p class="field-error" id="street-error" hidden></p></div>
+              <div class="checkout-field field-number"><label for="number">Número</label><input id="number" name="number" type="text" autocomplete="off" maxlength="12" required aria-describedby="number-error"><p class="field-error" id="number-error" hidden></p></div>
+              <div class="checkout-field field-complement"><label for="complement">Complemento <span>(opcional)</span></label><input id="complement" name="complement" type="text" autocomplete="off" maxlength="80" aria-describedby="complement-error"><p class="field-error" id="complement-error" hidden></p></div>
+              <div class="checkout-field field-district"><label for="district">Bairro</label><input id="district" name="district" type="text" autocomplete="off" maxlength="80" required aria-describedby="district-error"><p class="field-error" id="district-error" hidden></p></div>
+              <div class="checkout-field field-city"><label for="city">Cidade</label><input id="city" name="city" type="text" autocomplete="off" maxlength="80" required aria-describedby="city-error"><p class="field-error" id="city-error" hidden></p></div>
+              <div class="checkout-field field-state"><label for="state">Estado</label><select id="state" name="state" autocomplete="off" required aria-describedby="state-error"><option value="">Selecione</option><option value="AC">AC</option><option value="AL">AL</option><option value="AP">AP</option><option value="AM">AM</option><option value="BA">BA</option><option value="CE">CE</option><option value="DF">DF</option><option value="ES">ES</option><option value="GO">GO</option><option value="MA">MA</option><option value="MT">MT</option><option value="MS">MS</option><option value="MG">MG</option><option value="PA">PA</option><option value="PB">PB</option><option value="PR">PR</option><option value="PE">PE</option><option value="PI">PI</option><option value="RJ">RJ</option><option value="RN">RN</option><option value="RS">RS</option><option value="RO">RO</option><option value="RR">RR</option><option value="SC">SC</option><option value="SP">SP</option><option value="SE">SE</option><option value="TO">TO</option></select><p class="field-error" id="state-error" hidden></p></div>
+            </div>
+          </fieldset>
+
+          <fieldset class="checkout-section">
+            <legend><span class="checkout-step-number" aria-hidden="true">03</span> Como chegaria até você</legend>
+            <p class="checkout-section-note">Prazos e valores ilustrativos para uma entrega simulada.</p>
+            <div class="checkout-options">
+              <label class="checkout-option"><input type="radio" name="deliveryMethod" value="standard" checked required><span class="checkout-option-copy"><strong>Padrão</strong><span>5 a 8 dias úteis</span><small>Grátis em produtos a partir de R$ 499,00</small></span><span class="checkout-option-price" id="standard-price">R$ 19,90</span></label>
+              <label class="checkout-option"><input type="radio" name="deliveryMethod" value="express" required><span class="checkout-option-copy"><strong>Expressa</strong><span>2 a 4 dias úteis</span></span><span class="checkout-option-price" id="express-price">R$ 34,90</span></label>
+            </div>
+          </fieldset>
+
+          <fieldset class="checkout-section checkout-payment-section">
+            <legend><span class="checkout-step-number" aria-hidden="true">04</span> Forma de pagamento</legend>
+            <p class="checkout-section-note">Escolha uma opção para simular o pedido.</p>
+            <div class="checkout-options checkout-payment-options">
+              <label class="checkout-option"><input type="radio" name="paymentMethod" value="pix" checked required><span class="checkout-option-copy"><strong>Pix</strong><span>Simulado, sem gerar código</span></span></label>
+              <label class="checkout-option"><input type="radio" name="paymentMethod" value="card" required><span class="checkout-option-copy"><strong>Cartão</strong><span>Simulado, sem dados do cartão</span></span></label>
+            </div>
+            <p class="checkout-payment-note">Nenhuma informação bancária é necessária.</p>
+          </fieldset>
+        </form>
+
+        <aside class="checkout-summary" aria-labelledby="checkout-summary-title">
+          <div class="checkout-summary-heading"><p class="eyebrow">SUA SELEÇÃO <span id="checkout-item-count"></span></p><a href="./carrinho.html">Editar carrinho</a></div>
+          <h2 id="checkout-summary-title">Tudo em <br><em>harmonia.</em></h2>
+          <ol id="checkout-items" class="checkout-items"></ol>
+          <dl class="checkout-totals"><div><dt>Subtotal dos produtos</dt><dd id="checkout-subtotal"></dd></div><div><dt>Entrega simulada</dt><dd id="checkout-shipping"></dd></div><div class="checkout-grand-total"><dt>Total</dt><dd id="checkout-total"></dd></div></dl>
+          <button class="button button-dark" id="confirm-order" type="submit" form="checkout-form">Confirmar pedido de demonstração</button>
+          <p class="checkout-summary-note">Você verá um resumo do pedido fictício. Nenhum pagamento será processado.</p>
+          <div class="checkout-signature" aria-hidden="true"><span>✳</span><p>O essencial é aquilo <br>que faz sentido para você.</p></div>
+        </aside>
+      </div>
+
+      <section class="checkout-empty" id="checkout-empty" aria-labelledby="checkout-empty-title" hidden>
+        <span class="checkout-empty-star" aria-hidden="true">✳</span><h2 id="checkout-empty-title" tabindex="-1">Cada escolha, <br>um <em>começo.</em></h2><p>Seu carrinho está vazio. Encontre suas peças favoritas antes de experimentar a finalização.</p><a class="button button-dark" href="./catalogo.html">Explorar a coleção</a>
+      </section>
+
+      <section class="order-confirmation" id="order-confirmation" aria-labelledby="confirmation-title" hidden>
+        <div class="confirmation-intro"><div><p class="eyebrow">EXPERIÊNCIA CONCLUÍDA</p><h1 id="confirmation-title" tabindex="-1">Seu pedido, <br><em>simulado.</em></h1></div><div class="confirmation-intro-note"><span class="confirmation-symbol" aria-hidden="true"><svg width="29" height="29" viewBox="0 0 32 32" fill="none"><path d="m7 16 6 6L25 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><p>Uma combinação que é sua. <br>Obrigada por experimentar <br>a Vitrine.</p></div></div>
+        <p class="confirmation-demo-note">Este pedido é uma demonstração. Nenhuma cobrança, entrega ou mensagem de e-mail real será realizada.</p>
+        <p class="checkout-notice checkout-storage-note" id="receipt-storage-note" role="status" hidden>Não foi possível salvar este resumo no navegador. Ele ficará disponível somente enquanto esta página estiver aberta.</p>
+        <p class="checkout-notice checkout-storage-note" id="order-cart-note" role="status" hidden>As alterações no carrinho ficaram apenas nesta página, pois não foi possível salvá-las no navegador.</p>
+        <div class="confirmation-layout">
+          <div class="confirmation-selection"><div class="confirmation-section-heading"><h3>As suas escolhas</h3><span>Pedido demonstrativo</span></div><ol class="checkout-items order-items" id="order-items"></ol></div>
+          <aside class="confirmation-summary" aria-labelledby="confirmation-summary-title"><p class="eyebrow">OS ÚLTIMOS DETALHES</p><h3 id="confirmation-summary-title">Seu resumo.</h3><dl class="order-information"><div><dt>Pedido</dt><dd id="order-number"></dd></div><div><dt>Data</dt><dd id="order-date"></dd></div><div><dt>Entrega simulada</dt><dd id="order-delivery"></dd></div><div><dt>Pagamento simulado</dt><dd id="order-payment"></dd></div></dl><dl class="checkout-totals"><div><dt>Subtotal dos produtos</dt><dd id="order-subtotal"></dd></div><div><dt>Entrega simulada</dt><dd id="order-shipping"></dd></div><div class="checkout-grand-total"><dt>Total simulado</dt><dd id="order-total"></dd></div></dl><p class="checkout-summary-note">Este resumo não contém seus dados de contato ou endereço.</p></aside>
+        </div>
+        <div class="confirmation-closing"><span aria-hidden="true">✳</span><p>Há sempre um novo <br><em>essencial para descobrir.</em></p><a class="button button-dark" id="new-order" href="./catalogo.html">Voltar à coleção</a></div>
+      </section>
+
+      <section class="checkout-empty" id="receipt-missing" aria-labelledby="receipt-missing-title" hidden>
+        <span class="checkout-empty-star" aria-hidden="true">✳</span><h2 id="receipt-missing-title" tabindex="-1">Um novo <br><em>começo.</em></h2><p>Este resumo de pedido não está disponível neste navegador. Você pode explorar a coleção e fazer uma nova simulação.</p><a class="button button-dark" href="./catalogo.html">Explorar a coleção</a>
+      </section>
+      <noscript><p class="noscript-note">Ative o JavaScript para experimentar a finalização demonstrativa do pedido.</p><a class="text-link" href="./carrinho.html">Voltar ao carrinho</a></noscript>
+    </main>
+
+    <footer class="site-footer"><div class="footer-top section-shell"><a class="wordmark footer-wordmark" href="./index.html" aria-label="Vitrine, início">vitrine<span>.</span></a><p>Moda para todos <br>os seus dias.</p><nav aria-label="Navegação do rodapé"><a href="./catalogo.html">A coleção</a><a href="./index.html#essencia">Nossa essência</a><a href="#topo">Voltar ao topo</a></nav></div><div class="footer-bottom section-shell"><span>© 2026 Vitrine · Um projeto de Roberto Felix</span><span>Loja demonstrativa. Produtos e valores ilustrativos.</span></div></footer>
+    <dialog class="search-dialog" id="search-dialog" aria-labelledby="search-title"><div class="dialog-heading"><h2 id="search-title">O que combina com você?</h2><button class="icon-button close-dialog" type="button" aria-label="Fechar busca"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.5"/></svg></button></div><label for="search-input">Busque por peça, categoria ou cor</label><input id="search-input" type="search" placeholder="Experimente “linho” ou “bolsa”" autocomplete="off" maxlength="100"><p class="search-count" id="search-count" role="status"></p><div id="search-results" class="search-results"></div></dialog>
+  </body>
+</html>
