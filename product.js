@@ -1,5 +1,6 @@
 import { products, formatPrice, getProduct } from "./products.js";
 import { createProductCard } from "./storefront.js";
+import { cart } from "./cart-store.js";
 
 const params = new URLSearchParams(window.location.search);
 const product = getProduct(params.get("id"));
@@ -20,6 +21,36 @@ function renderProduct(item) {
   const sizeOptions = document.querySelector("#size-options");
   const image = document.querySelector("#piece-image");
   const zoomImage = document.querySelector("#photo-dialog-image");
+  const cartFeedback = document.querySelector("#add-cart-feedback");
+  const viewCartLink = document.querySelector("#view-cart-link");
+  const sizeField = document.querySelector(".size-fieldset");
+
+  function updateStorageNote(snapshot) {
+    document.querySelector("#product-storage-note").hidden = snapshot.persistent;
+  }
+  updateStorageNote(cart.getSnapshot());
+  cart.subscribe(updateStorageNote);
+
+  document.querySelector("#add-to-cart").addEventListener("click", () => {
+    cartFeedback.classList.remove("is-error");
+    sizeField.classList.remove("has-error");
+    if (!selectedSize) {
+      cartFeedback.textContent = "Escolha um tamanho antes de adicionar esta peça.";
+      cartFeedback.classList.add("is-error");
+      sizeField.classList.add("has-error");
+      sizeOptions.querySelector("button:not(:disabled)")?.focus();
+      return;
+    }
+    const result = cart.addItem({ productId: item.id, colorId: selectedColor.id, size: selectedSize, quantity: 1 });
+    if (!result.ok) {
+      cartFeedback.textContent = result.message || "Não foi possível adicionar esta peça. Confira sua seleção.";
+      cartFeedback.classList.add("is-error");
+      viewCartLink.hidden = !cart.getSnapshot().itemCount;
+      return;
+    }
+    cartFeedback.textContent = `Peça adicionada ao carrinho: ${selectedColor.label}, tamanho ${selectedSize}.`;
+    viewCartLink.hidden = false;
+  });
 
   document.title = `${item.name} — Vitrine`;
   document.querySelector('meta[name="description"]').content = item.description;
@@ -71,6 +102,10 @@ function renderProduct(item) {
   }
 
   function updateSelection(updateUrl = false) {
+    cartFeedback.textContent = "";
+    cartFeedback.classList.remove("is-error");
+    sizeField.classList.remove("has-error");
+    viewCartLink.hidden = true;
     const unavailableSizes = selectedColor.unavailableSizes || [];
     if (unavailableSizes.includes(selectedSize)) selectedSize = "";
     if (item.sizes.length === 1 && !unavailableSizes.includes(item.sizes[0])) selectedSize = item.sizes[0];

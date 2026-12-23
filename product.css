@@ -36,6 +36,14 @@
 .selection-label{font-size:.875rem;letter-spacing:.07em;margin-bottom:6px}
 #selection-status{font-size:.875rem;line-height:1.7;color:var(--muted)}
 .piece-demo-note{font-size:.875rem;line-height:1.7;color:var(--muted);margin-top:16px}
+.piece-cart-actions{margin-top:20px}
+.add-cart-button{width:100%;min-height:54px;font-size:1rem}
+.add-cart-feedback{font-size:.875rem;line-height:1.7;margin-top:12px;color:#425339}
+.add-cart-feedback:empty{margin:0}
+.add-cart-feedback.is-error{color:#943f30}
+.size-fieldset.has-error legend{color:#943f30}
+.view-cart-link{margin-top:10px;font-size:.875rem}
+.product-storage-note{font-size:.875rem;line-height:1.7;color:#785a42;margin-top:14px}
 .piece-accordions{margin-top:32px;border-top:1px solid var(--line)}
 .piece-accordions details{border-bottom:1px solid var(--line)}
 .piece-accordions summary{position:relative;cursor:pointer;list-style:none;padding:19px 35px 19px 0;font-size:.9375rem;line-height:1.5}

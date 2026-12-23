@@ -1,5 +1,33 @@
 import { products, formatPrice, matchesSearch } from "./products.js";
 import { createProductCard } from "./storefront.js";
+import { cart } from "./cart-store.js";
+
+const cartLink = document.createElement("a");
+cartLink.href = "./carrinho.html";
+cartLink.className = "cart-link";
+if (location.pathname.endsWith("/carrinho.html")) cartLink.setAttribute("aria-current", "page");
+const bagIcon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+for (const [name, value] of Object.entries({ width: "22", height: "22", viewBox: "0 0 24 24", fill: "none", "aria-hidden": "true" })) bagIcon.setAttribute(name, value);
+const bagPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+bagPath.setAttribute("d", "M5 7h14l1 13H4L5 7ZM9 8V6a3 3 0 0 1 6 0v2");
+bagPath.setAttribute("stroke", "currentColor");
+bagPath.setAttribute("stroke-width", "1.5");
+bagPath.setAttribute("stroke-linejoin", "round");
+bagIcon.append(bagPath);
+const cartLabel = document.createElement("span");
+cartLabel.className = "cart-link-label";
+cartLabel.textContent = "Carrinho";
+const cartCount = document.createElement("span");
+cartCount.className = "cart-count";
+cartCount.setAttribute("aria-hidden", "true");
+cartLink.append(bagIcon, cartLabel, cartCount);
+document.querySelector(".header-actions").append(cartLink);
+function updateCartLink(snapshot) {
+  cartCount.textContent = snapshot.itemCount > 99 ? "99+" : String(snapshot.itemCount);
+  cartLink.setAttribute("aria-label", `Carrinho, ${snapshot.itemCount} ${snapshot.itemCount === 1 ? "item" : "itens"}`);
+}
+updateCartLink(cart.getSnapshot());
+cart.subscribe(updateCartLink);
 
 const menuButton = document.querySelector(".menu-toggle");
 const menu = document.querySelector(".main-nav");

@@ -1,7 +1,7 @@
 # Fluxo de trabalho
 
 - Trabalhar em etapas pequenas e parar para o usuário revisar antes de ampliar o escopo.
-- A etapa atual inclui a página inicial, o catálogo com filtros e páginas individuais de produtos da loja fictícia. Não implementar carrinho, checkout, autenticação ou administração sem autorização para a próxima etapa.
+- A etapa atual inclui a página inicial, o catálogo, páginas individuais de produtos e o carrinho local da loja fictícia. Não implementar checkout, autenticação ou administração sem autorização para a próxima etapa.
 - Executar commits e pushes somente quando o usuário pedir explicitamente.
 - Quando autorizados, seguir a sequência: um commit, seu push, próximo commit, seu push. Confirmar o sucesso de cada push antes de criar outro commit.
 - Separar alterações independentes em commits pequenos, com mensagens descritivas.
