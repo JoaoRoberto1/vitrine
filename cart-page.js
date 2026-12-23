@@ -50,21 +50,17 @@ function createRow(item) {
   const actions = element("div", "cart-item-actions");
   const quantity = element("div", "cart-quantity");
   quantity.setAttribute("role", "group");
-  quantity.setAttribute("aria-label", `Quantidade de ${item.product.name}, ${item.color.label}, tamanho ${item.size}`);
   const decrease = element("button", "", "−");
   decrease.type = "button";
   decrease.dataset.cartAction = "decrease";
-  decrease.setAttribute("aria-label", `Diminuir quantidade de ${item.product.name}, ${item.color.label}, tamanho ${item.size}`);
   const amount = element("span", "cart-quantity-value");
   const increase = element("button", "", "+");
   increase.type = "button";
   increase.dataset.cartAction = "increase";
-  increase.setAttribute("aria-label", `Aumentar quantidade de ${item.product.name}, ${item.color.label}, tamanho ${item.size}`);
   quantity.append(decrease, amount, increase);
   const remove = element("button", "cart-remove", "Remover");
   remove.type = "button";
   remove.dataset.cartAction = "remove";
-  remove.setAttribute("aria-label", `Remover ${item.product.name}, ${item.color.label}, tamanho ${item.size}`);
   actions.append(quantity, remove);
   copy.append(actions);
 
@@ -72,7 +68,7 @@ function createRow(item) {
   const subtotal = element("span");
   total.append(element("span", "cart-item-total-label", "Subtotal"), subtotal);
   node.append(photo, copy, total);
-  return { node, unitPrice, amount, decrease, increase, subtotal, title, remove };
+  return { node, unitPrice, quantity, amount, decrease, increase, subtotal, title, remove };
 }
 
 function focusedControl() {
@@ -113,6 +109,12 @@ function render(snapshot) {
       row = createRow(item);
       rows.set(item.key, row);
     }
+    const itemLabel = `${item.product.name}, ${item.color.label}, tamanho ${item.size}`;
+    row.title.textContent = item.product.name;
+    row.quantity.setAttribute("aria-label", `Quantidade de ${itemLabel}`);
+    row.decrease.setAttribute("aria-label", `Diminuir quantidade de ${itemLabel}`);
+    row.increase.setAttribute("aria-label", `Aumentar quantidade de ${itemLabel}`);
+    row.remove.setAttribute("aria-label", `Remover ${itemLabel}`);
     row.unitPrice.textContent = `${formatPrice(item.unitPriceCents / 100)} por peça`;
     row.amount.textContent = item.quantity;
     row.amount.setAttribute("aria-label", `${item.quantity} ${item.quantity === 1 ? "peça" : "peças"}`);
@@ -174,8 +176,8 @@ undoButton.addEventListener("click", () => {
     return;
   }
   lastRemoved = null;
-  announce(`${removed.name} voltou para o seu carrinho.`);
   const restored = cart.getSnapshot().items.find((item) => item.productId === removed.productId && item.colorId === removed.colorId && item.size === removed.size);
+  announce(`${restored?.product.name ?? removed.name} voltou para o seu carrinho.`);
   rows.get(restored?.key)?.title.focus({ preventScroll: true });
 });
 

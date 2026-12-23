@@ -1,6 +1,6 @@
 import { cart } from "./cart-store.js";
 import { formatPrice } from "./products.js";
-import { DELIVERY_OPTIONS, PAYMENT_METHODS, calculateTotals, validateCheckout, createOrderReceipt, receiptStore } from "./checkout.js";
+import { DELIVERY_OPTIONS, PAYMENT_METHODS, calculateTotals, validateCheckout, createOrderReceipt, sanitizeReceipt, receiptStore } from "./checkout.js";
 
 const form = document.querySelector("#checkout-form");
 const layout = document.querySelector("#checkout-layout");
@@ -16,7 +16,7 @@ let submitting = false;
 let receiptVisible = false;
 let validationStarted = false;
 
-const selectionKey = (snapshot) => JSON.stringify(snapshot.items.map(({ productId, colorId, size, quantity }) => ({ productId, colorId, size, quantity })));
+const selectionKey = (snapshot) => JSON.stringify(snapshot.items.map(({ productId, colorId, size, quantity, unitPriceCents }) => ({ productId, colorId, size, quantity, unitPriceCents })));
 const money = (cents) => formatPrice(cents / 100);
 const field = (name) => form.elements.namedItem(name);
 const selectedDelivery = () => field("deliveryMethod").value || "standard";
@@ -222,7 +222,7 @@ form.addEventListener("submit", (event) => {
       announce("Seu carrinho mudou. Confira o resumo atualizado antes de confirmar.", true);
       return;
     }
-    const receipt = createOrderReceipt(latest, result.values);
+    const receipt = sanitizeReceipt(createOrderReceipt(latest, result.values));
     const completed = cart.completeCheckout(latest.items);
     if (!completed.ok) {
       submitting = false;

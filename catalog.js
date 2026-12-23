@@ -1,4 +1,4 @@
-import { products, categories, formatPrice, matchesSearch } from "./products.js";
+import { products, catalogStore, categories, formatPrice, matchesSearch } from "./products.js";
 import { createProductCard } from "./storefront.js";
 
 const grid = document.querySelector("#catalog-grid");
@@ -101,7 +101,13 @@ function render() {
   minInput.value = state.min ?? "";
   maxInput.value = state.max ?? "";
   sortInput.value = state.sort;
-  for (const option of categoryOptions.querySelectorAll("input")) option.checked = option.value === state.category;
+  for (const option of categoryOptions.querySelectorAll("input")) {
+    option.checked = option.value === state.category;
+    const total = products.filter((product) => option.value === "all" || product.category === option.value).length;
+    const counter = option.parentElement.querySelector(".catalog-category-count");
+    counter.textContent = total;
+    counter.setAttribute("aria-label", `${total} ${total === 1 ? "peça" : "peças"}`);
+  }
   clearPriceError();
 
   let visible = products.filter((product) =>
@@ -203,4 +209,5 @@ document.addEventListener("keydown", (event) => {
 });
 mobileLayout.addEventListener("change", () => setFiltersOpen(false));
 window.addEventListener("popstate", readState);
+catalogStore.subscribe(render);
 readState();

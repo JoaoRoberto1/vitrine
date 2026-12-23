@@ -1,4 +1,4 @@
-import { products, formatPrice, getProduct } from "./products.js";
+import { products, catalogStore, formatPrice, getProduct } from "./products.js";
 import { createProductCard } from "./storefront.js";
 import { cart } from "./cart-store.js";
 
@@ -6,6 +6,16 @@ const params = new URLSearchParams(window.location.search);
 const product = getProduct(params.get("id"));
 const content = document.querySelector("#product-content");
 const unavailable = document.querySelector("#product-unavailable");
+const catalogSignature = () => JSON.stringify(catalogStore.getSnapshot().products.map(({ id, name, priceCents, description, active }) => ({ id, name, priceCents, description, active })));
+let renderedCatalog = catalogSignature();
+catalogStore.subscribe(() => {
+  const updatedCatalog = catalogSignature();
+  if (updatedCatalog === renderedCatalog) return;
+  renderedCatalog = updatedCatalog;
+  // The URL already preserves the current variant; rebuild its page without duplicating handlers.
+  document.querySelector("#add-to-cart").disabled = true;
+  window.location.reload();
+});
 
 if (!product) {
   unavailable.hidden = false;

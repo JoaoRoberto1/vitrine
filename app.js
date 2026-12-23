@@ -1,4 +1,4 @@
-import { products, formatPrice, matchesSearch } from "./products.js";
+import { products, catalogStore, formatPrice, matchesSearch } from "./products.js";
 import { createProductCard } from "./storefront.js";
 import { cart } from "./cart-store.js";
 
@@ -62,25 +62,38 @@ menu.querySelectorAll("a").forEach((link) => link.addEventListener("click", clos
 window.matchMedia("(min-width: 601px)").addEventListener("change", closeMenu);
 
 const homeGrid = document.querySelector("#product-grid");
+let homeCategory = "all";
+function renderHome() {
+  if (!homeGrid) return;
+  // Keep two active featured pieces, with the selected category filter applied.
+  const featured = products.slice(0, 2);
+  homeGrid.replaceChildren(...featured.map(createProductCard));
+  let count = 0;
+  homeGrid.querySelectorAll(".product-card").forEach((card) => {
+    card.hidden = homeCategory !== "all" && card.dataset.category !== homeCategory;
+    if (!card.hidden) count += 1;
+  });
+  document.querySelector("#collection-count").textContent = count === 1 ? "1 peça selecionada" : `${count} peças selecionadas`;
+}
 if (homeGrid) {
-  // Keep the homepage's two featured pieces; the full collection lives in the catalog.
-  homeGrid.replaceChildren(...products.slice(0, 2).map(createProductCard));
+  renderHome();
   document.querySelectorAll(".category-filter").forEach((button) => {
     button.addEventListener("click", () => {
-      let count = 0;
-      homeGrid.querySelectorAll(".product-card").forEach((card) => {
-        card.hidden = button.dataset.category !== "all" && card.dataset.category !== button.dataset.category;
-        if (!card.hidden) count += 1;
-      });
+      homeCategory = button.dataset.category;
       document.querySelectorAll(".category-filter").forEach((filter) => {
         const active = filter === button;
         filter.classList.toggle("is-active", active);
         filter.setAttribute("aria-pressed", String(active));
       });
-      document.querySelector("#collection-count").textContent = count === 1 ? "1 peça selecionada" : `${count} peças selecionadas`;
+      renderHome();
     });
   });
 }
+
+catalogStore.subscribe(() => {
+  renderHome();
+  if (searchDialog.open) renderSearch();
+});
 
 function renderSearch() {
   const matches = products.filter((product) => matchesSearch(product, searchInput.value));

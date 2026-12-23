@@ -9,6 +9,7 @@ const port = 3002;
 const publicFiles = new Set([
   "/index.html", "/catalogo.html", "/produto.html", "/carrinho.html", "/checkout.html",
   "/styles.css", "/catalog.css", "/product.css", "/cart.css", "/checkout.css",
+  "/product-data.js",
   "/app.js", "/products.js", "/storefront.js", "/catalog.js", "/product.js",
   "/cart-store.js", "/cart-page.js", "/checkout.js", "/checkout-page.js",
 ]);

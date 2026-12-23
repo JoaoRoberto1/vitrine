@@ -1,94 +1,161 @@
-const image = (name) => `./assets/images/${name}.png`;
+import { baseProducts } from "./product-data.js";
 
-export const categories = [
-  { id: "all", label: "Todas as peças" },
-  { id: "clothing", label: "Roupas" },
-  { id: "accessories", label: "Acessórios" },
-  { id: "footwear", label: "Calçados" },
-];
+export { baseProducts, categories } from "./product-data.js";
+export const CATALOG_STORAGE_KEY = "vitrine:catalog:v1";
+const editableFields = ["name", "priceCents", "description", "active"];
+const serialize = (overrides) => JSON.stringify({ version: 1, overrides });
+const isRecord = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
 
-export const products = [
-  {
-    id: "linen-shirt", name: "Camisa Linho Essencial", category: "clothing", label: "Roupas", price: 249,
-    image: image("linen-shirt"), alt: "Camisa de linho marfim de manga longa, vista de frente.", tag: "ESSENCIAL",
-    description: "Modelagem solta, textura natural e uma silhueta que combina com diferentes momentos. Use aberta sobre uma regata ou com a alfaiataria que já faz parte da sua história.",
-    material: "100% linho",
-    details: ["Modelagem ampla com caimento leve.", "Mangas longas e fechamento frontal por botões.", "Barra arredondada e gola clássica."],
-    care: ["Lavar à mão com água fria e sabão neutro.", "Secar à sombra, sem torcer.", "Passar em temperatura baixa, pelo avesso."],
-    sizes: ["PP", "P", "M", "G", "GG"],
-    sizeGuide: { columns: ["Tamanho", "Busto (cm)", "Comprimento (cm)"], rows: [["PP", "98", "68"], ["P", "104", "70"], ["M", "110", "72"], ["G", "116", "74"], ["GG", "122", "76"]] },
-    colors: [
-      { id: "marfim", label: "Marfim", hex: "#e8dfcc", image: image("linen-shirt"), alt: "Camisa de linho na cor marfim, vista de frente.", unavailableSizes: ["GG"] },
-      { id: "oliva", label: "Oliva", hex: "#69704c", image: image("linen-shirt-olive"), alt: "Camisa de linho na cor verde oliva, vista de frente.", unavailableSizes: ["PP"] },
-    ],
-    keywords: "camisa blusa linho manga longa essencial marfim oliva",
-  },
-  {
-    id: "leather-bag", name: "Bolsa Forma", category: "accessories", label: "Acessórios", price: 329,
-    image: image("leather-bag"), alt: "Bolsa estruturada marrom chocolate, com alça curta e tiracolo.", tag: "NOSSA ESCOLHA",
-    description: "Linhas definidas, um tom acolhedor e espaço para levar o que importa. A alça de mão e a tiracolo permitem compor o look do seu jeito.",
-    material: "Couro com forro têxtil",
-    details: ["Formato estruturado com fechamento frontal.", "Alça de mão e alça tiracolo ajustável.", "Dimensões ilustrativas: 24 × 18 × 9 cm."],
-    care: ["Limpar com pano macio e levemente úmido.", "Evitar exposição prolongada ao sol e à umidade.", "Guardar em local arejado, sem dobrar a estrutura."],
-    sizes: ["Único"], sizeGuide: null,
-    colors: [
-      { id: "chocolate", label: "Chocolate", hex: "#593523", image: image("leather-bag"), alt: "Bolsa Forma em couro marrom chocolate." },
-      { id: "preto", label: "Preto", hex: "#262725", image: image("leather-bag-black"), alt: "Bolsa Forma em couro preto." },
-    ],
-    keywords: "bolsa couro forma chocolate marrom preto tiracolo",
-  },
-  {
-    id: "tailored-trousers", name: "Calça Alfaiataria Livre", category: "clothing", label: "Roupas", price: 289,
-    image: image("tailored-trousers"), alt: "Calça de alfaiataria preta, cintura alta e pernas amplas.", tag: "NOVO OLHAR",
-    description: "A elegância da alfaiataria com liberdade para se mover. Cintura alta, linhas limpas e pernas amplas para acompanhar os dias que pedem conforto e presença.",
-    material: "68% poliéster, 28% viscose e 4% elastano",
-    details: ["Cintura alta com cós estruturado.", "Pernas amplas e comprimento longo.", "Bolsos laterais discretos."],
-    care: ["Lavar no ciclo delicado com cores semelhantes.", "Secar à sombra e não usar secadora.", "Passar pelo avesso em temperatura baixa."],
-    sizes: ["34", "36", "38", "40", "42", "44"],
-    sizeGuide: { columns: ["Tamanho", "Cintura (cm)", "Quadril (cm)"], rows: [["34", "64", "90"], ["36", "68", "94"], ["38", "72", "98"], ["40", "76", "102"], ["42", "80", "106"], ["44", "84", "110"]] },
-    colors: [{ id: "preto", label: "Preto", hex: "#262725", image: image("tailored-trousers"), alt: "Calça de alfaiataria na cor preta.", unavailableSizes: ["44"] }],
-    keywords: "calca alfaiataria livre preta preto cintura alta ampla",
-  },
-  {
-    id: "olive-dress", name: "Vestido Midi Serena", category: "clothing", label: "Roupas", price: 349,
-    image: image("olive-dress"), alt: "Vestido midi verde oliva, sem mangas e com alças largas.", tag: "ESSENCIAL",
-    description: "Uma peça inteira, muitas possibilidades. O comprimento midi e o tom oliva trazem equilíbrio a uma silhueta leve, que vai do encontro de fim de tarde ao cotidiano.",
-    material: "55% linho e 45% viscose",
-    details: ["Comprimento midi com caimento fluido.", "Alças largas e decote discreto.", "Silhueta leve, sem mangas."],
-    care: ["Lavar à mão em água fria.", "Secar à sombra em superfície plana.", "Passar pelo avesso, em temperatura baixa."],
-    sizes: ["PP", "P", "M", "G", "GG"],
-    sizeGuide: { columns: ["Tamanho", "Busto (cm)", "Comprimento (cm)"], rows: [["PP", "84", "112"], ["P", "88", "114"], ["M", "92", "116"], ["G", "98", "118"], ["GG", "104", "120"]] },
-    colors: [{ id: "oliva", label: "Oliva", hex: "#69704c", image: image("olive-dress"), alt: "Vestido midi na cor verde oliva.", unavailableSizes: ["GG"] }],
-    keywords: "vestido midi serena verde oliva linho",
-  },
-  {
-    id: "gold-earrings", name: "Argola Orgânica", category: "accessories", label: "Acessórios", price: 129,
-    image: image("gold-earrings"), alt: "Par de brincos de argola dourados com formato orgânico.", tag: "NOS DETALHES",
-    description: "Um detalhe pequeno que muda a composição. Curvas orgânicas e acabamento dourado para acompanhar tanto a camisa favorita quanto uma ocasião especial.",
-    material: "Liga metálica com acabamento dourado",
-    details: ["Par de argolas com desenho orgânico.", "Acabamento polido em tom dourado.", "Altura ilustrativa de cada peça: 2,5 cm."],
-    care: ["Evitar contato com perfumes e cosméticos.", "Retirar antes do banho ou de entrar no mar.", "Limpar com pano seco e guardar separadamente."],
-    sizes: ["Único"], sizeGuide: null,
-    colors: [{ id: "dourado", label: "Dourado", hex: "#b7924d", image: image("gold-earrings"), alt: "Par de argolas orgânicas na cor dourada." }],
-    keywords: "brinco brincos argola organica dourado joia bijuteria",
-  },
-  {
-    id: "leather-sandals", name: "Sandália Horizonte", category: "footwear", label: "Calçados", price: 199,
-    image: image("leather-sandals"), alt: "Par de sandálias rasteiras caramelo com tiras largas.", tag: "PASSOS LEVES",
-    description: "Tiras amplas, desenho simples e um tom que conversa com tudo. Uma rasteira para compor os dias de sol com leveza, do primeiro ao último passo.",
-    material: "Cabedal em couro e solado em borracha",
-    details: ["Modelo rasteiro com tiras largas.", "Cor caramelo e acabamento minimalista.", "Solado baixo e palmilha revestida."],
-    care: ["Limpar com pano macio levemente úmido.", "Não mergulhar em água nem lavar na máquina.", "Secar naturalmente à sombra."],
-    sizes: ["34", "35", "36", "37", "38", "39"],
-    sizeGuide: { columns: ["Número", "Comprimento do pé (cm)"], rows: [["34", "22,5"], ["35", "23"], ["36", "23,5"], ["37", "24,5"], ["38", "25"], ["39", "25,5"]] },
-    colors: [{ id: "caramelo", label: "Caramelo", hex: "#a56c3e", image: image("leather-sandals"), alt: "Par de sandálias rasteiras na cor caramelo.", unavailableSizes: ["34"] }],
-    keywords: "sandalia rasteira calcado caramelo couro tiras",
-  },
-];
+function validateChanges(changes) {
+  const errors = {};
+  const values = {};
+  if (!isRecord(changes)) return { errors: { form: "Informe os campos da peça que deseja editar." }, values };
+  if (Object.keys(changes).some((field) => !editableFields.includes(field))) {
+    errors.form = "Somente nome, preço, descrição e visibilidade podem ser editados.";
+  }
+  if (!Object.keys(changes).length) errors.form = "Informe ao menos um campo para editar.";
+  for (const field of editableFields) {
+    if (!Object.hasOwn(changes, field)) continue;
+    const value = changes[field];
+    if (field === "name" || field === "description") {
+      const min = field === "name" ? 2 : 10;
+      const max = field === "name" ? 100 : 1200;
+      const text = typeof value === "string" ? (field === "name" ? value.trim().replace(/\s+/g, " ") : value.trim()) : "";
+      if (typeof value !== "string" || text.length < min || text.length > max) {
+        errors[field] = `${field === "name" ? "O nome" : "A descrição"} deve ter entre ${min} e ${max} caracteres.`;
+      } else if (field === "name" && /[<>\u0000-\u001f\u007f]/.test(value)) {
+        errors.name = "Use um nome sem <, > ou caracteres de controle.";
+      } else values[field] = text;
+    } else if (field === "priceCents") {
+      if (!Number.isInteger(value) || value < 1 || value > 9999999) errors[field] = "Informe um preço entre R$ 0,01 e R$ 99.999,99, com até duas casas decimais.";
+      else values[field] = value;
+    } else if (typeof value !== "boolean") errors.active = "Informe se a peça está visível no catálogo.";
+    else values.active = value;
+  }
+  return { errors, values };
+}
+
+function restoreOverrides(raw) {
+  try {
+    const saved = JSON.parse(raw);
+    if (saved?.version !== 1 || !isRecord(saved.overrides)) return {};
+    const overrides = {};
+    for (const base of baseProducts) {
+      if (!Object.hasOwn(saved.overrides, base.id) || !isRecord(saved.overrides[base.id])) continue;
+      const changes = {};
+      // Restore only valid editable fields; ignore forged products and catalog structure.
+      for (const field of editableFields) {
+        if (!Object.hasOwn(saved.overrides[base.id], field)) continue;
+        const { values } = validateChanges({ [field]: saved.overrides[base.id][field] });
+        if (Object.hasOwn(values, field) && values[field] !== base[field]) changes[field] = values[field];
+      }
+      if (Object.keys(changes).length) overrides[base.id] = changes;
+    }
+    return overrides;
+  } catch {
+    return {};
+  }
+}
+
+/** Catalog changes are local to this browser; unavailable storage falls back to memory. */
+export function createCatalogStore(options = {}) {
+  let storage;
+  try {
+    storage = Object.hasOwn(options, "storage") ? options.storage : globalThis.window?.localStorage;
+  } catch {
+    storage = null;
+  }
+  const eventTarget = options.eventTarget ?? globalThis.window;
+  let persistent = Boolean(storage && typeof storage.getItem === "function" && typeof storage.setItem === "function");
+  let overrides = {};
+  let allProducts = baseProducts;
+  const listeners = new Set();
+
+  function rebuild() {
+    allProducts = baseProducts.map((base) => {
+      const changes = overrides[base.id];
+      if (!changes) return base;
+      const priceCents = changes.priceCents ?? base.priceCents;
+      return Object.freeze({ ...base, ...changes, priceCents, price: priceCents / 100 });
+    });
+  }
+
+  function getSnapshot() {
+    return { products: [...allProducts], persistent };
+  }
+
+  function notify() {
+    const snapshot = getSnapshot();
+    for (const listener of listeners) listener(snapshot);
+  }
+
+  function persist() {
+    if (!persistent) return;
+    try {
+      storage.setItem(CATALOG_STORAGE_KEY, serialize(overrides));
+    } catch {
+      persistent = false;
+    }
+  }
+
+  function refresh() {
+    if (!persistent) return getSnapshot();
+    const previous = serialize(overrides);
+    try {
+      const raw = storage.getItem(CATALOG_STORAGE_KEY);
+      overrides = restoreOverrides(raw);
+      if (previous !== serialize(overrides)) rebuild();
+      if (raw !== null && raw !== serialize(overrides)) persist();
+    } catch {
+      persistent = false;
+    }
+    if (!persistent || previous !== serialize(overrides)) notify();
+    return getSnapshot();
+  }
+
+  function updateProduct(id, changes) {
+    const base = baseProducts.find((product) => product.id === id);
+    if (!base) return { ok: false, errors: { form: "Esta peça não existe no catálogo." }, message: "Esta peça não existe no catálogo." };
+    const { errors, values } = validateChanges(changes);
+    if (Object.keys(errors).length) return { ok: false, errors, message: "Confira os campos indicados antes de salvar." };
+    // Merge changes saved in another tab before its storage event arrives.
+    refresh();
+    const next = { ...overrides[id], ...values };
+    for (const field of editableFields) if (next[field] === base[field]) delete next[field];
+    if (Object.keys(next).length) overrides[id] = next;
+    else delete overrides[id];
+    rebuild();
+    persist();
+    notify();
+    return { ok: true, message: persistent ? "Peça atualizada neste navegador." : "Peça atualizada nesta sessão. O armazenamento local está indisponível." };
+  }
+
+  function subscribe(listener) {
+    listeners.add(listener);
+    return () => listeners.delete(listener);
+  }
+
+  refresh();
+  eventTarget?.addEventListener("storage", (event) => {
+    if (event.key !== null && event.key !== CATALOG_STORAGE_KEY) return;
+    if (event.storageArea && event.storageArea !== storage) return;
+    refresh();
+  });
+  eventTarget?.addEventListener("pageshow", () => refresh());
+  return { getSnapshot, updateProduct, refresh, subscribe };
+}
+
+export const catalogStore = createCatalogStore();
+let allProducts = catalogStore.getSnapshot().products;
+export let products = allProducts.filter((product) => product.active);
+catalogStore.subscribe((snapshot) => {
+  allProducts = snapshot.products;
+  products = allProducts.filter((product) => product.active);
+});
 
 export const formatPrice = (price) => new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(price);
 export const normalize = (value) => String(value).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR").trim();
-export const getProduct = (id) => products.find((product) => product.id === id);
+export const getProduct = (id, { includeInactive = false } = {}) => (includeInactive ? allProducts : products).find((product) => product.id === id);
 export function matchesSearch(product, query) {
   const text = normalize([product.name, product.label, product.material, product.keywords, ...product.colors.map((color) => color.label)].join(" "));
   return normalize(query).split(/\s+/).filter(Boolean).every((term) => text.includes(term));

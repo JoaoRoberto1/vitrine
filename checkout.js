@@ -146,14 +146,57 @@ export function createOrderReceipt(snapshot, choices, options = {}) {
   return { version: 1, id, createdAt: date.toISOString(), items, ...totals, deliveryMethod, paymentMethod };
 }
 
-function sanitizeReceipt(receipt) {
+/** Restore the original sale values while resolving media from our known catalog. */
+export function sanitizeReceipt(receipt) {
   if (!isRecord(receipt) || receipt.version !== 1 || typeof receipt.createdAt !== "string") {
     throw new TypeError("O comprovante da demonstração é inválido.");
   }
   requireReceiptId(receipt.id);
-  const clean = createOrderReceipt(receipt, receipt, { id: receipt.id, now: receipt.createdAt });
-  if (clean.createdAt !== receipt.createdAt) throw new TypeError("A data da demonstração é inválida.");
-  return clean;
+  const createdAt = new Date(receipt.createdAt);
+  if (!Number.isFinite(createdAt.getTime()) || createdAt.toISOString() !== receipt.createdAt) {
+    throw new TypeError("A data da demonstração é inválida.");
+  }
+  requireDelivery(receipt.deliveryMethod);
+  requirePayment(receipt.paymentMethod);
+  if (!Array.isArray(receipt.items) || receipt.items.length === 0 || receipt.items.length > 100) {
+    throw new TypeError("O comprovante não contém peças válidas.");
+  }
+  const variants = new Set();
+  const items = receipt.items.map((item) => {
+    if (!isRecord(item)) throw new TypeError("O comprovante contém uma peça inválida.");
+    const product = getProduct(item.productId, { includeInactive: true });
+    const color = product?.colors.find((option) => option.id === item.colorId);
+    // A sale remains visible if this piece or size becomes unavailable later.
+    if (!product || !color || !product.sizes.includes(item.size)) {
+      throw new TypeError("O comprovante contém uma combinação desconhecida.");
+    }
+    if (!Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > MAX_ITEM_QUANTITY
+      || !Number.isSafeInteger(item.unitPriceCents) || item.unitPriceCents < 1 || item.unitPriceCents > 100000000) {
+      throw new TypeError("O comprovante contém quantidade ou preço inválido.");
+    }
+    const name = normalizeText(item.name);
+    if (!name || name.length > 120 || /[<>\u0000-\u001f\u007f]/.test(name)) {
+      throw new TypeError("O nome da peça no comprovante é inválido.");
+    }
+    const key = JSON.stringify([product.id, color.id, item.size]);
+    if (variants.has(key)) throw new TypeError("O comprovante contém uma combinação repetida.");
+    variants.add(key);
+    return {
+      productId: product.id, colorId: color.id, size: item.size, quantity: item.quantity,
+      name, colorLabel: color.label, image: color.image || product.image,
+      unitPriceCents: item.unitPriceCents, lineTotalCents: item.unitPriceCents * item.quantity,
+    };
+  });
+  if (!Number.isSafeInteger(receipt.shippingCents) || receipt.shippingCents < 0 || receipt.shippingCents > 1000000) {
+    throw new TypeError("O frete do comprovante é inválido.");
+  }
+  const subtotalCents = items.reduce((total, item) => total + item.lineTotalCents, 0);
+  return {
+    version: 1, id: receipt.id, createdAt: receipt.createdAt, items,
+    subtotalCents, shippingCents: receipt.shippingCents, totalCents: subtotalCents + receipt.shippingCents,
+    itemCount: items.reduce((total, item) => total + item.quantity, 0),
+    deliveryMethod: receipt.deliveryMethod, paymentMethod: receipt.paymentMethod,
+  };
 }
 
 /** Keep only the most recent receipt in this tab, with an in-memory fallback. */
@@ -192,7 +235,7 @@ export function createReceiptStore(options = {}) {
     } catch {
       receipt = null;
     }
-    // Strip extra fields and replace all display data with known catalog values.
+    // Strip private/extra fields; preserve the sale's prices and product names.
     if (raw !== null && raw !== JSON.stringify(receipt)) persist();
     return copyReceipt(receipt);
   }

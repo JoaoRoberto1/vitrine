@@ -2,10 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   BRAZIL_STATES, DELIVERY_OPTIONS, PAYMENT_METHODS, RECEIPT_STORAGE_KEY,
-  calculateTotals, createOrderReceipt, createReceiptStore, validateCheckout,
+  calculateTotals, createOrderReceipt, createReceiptStore, sanitizeReceipt, validateCheckout,
 } from "../checkout.js";
 import { createCartStore } from "../cart-store.js";
-import { getProduct } from "../products.js";
+import { catalogStore, getProduct } from "../products.js";
 
 const shirt = { productId: "linen-shirt", colorId: "marfim", size: "M", quantity: 1 };
 const bag = { productId: "leather-bag", colorId: "chocolate", size: "Único", quantity: 1 };
@@ -185,16 +185,60 @@ test("persists only the latest sanitized receipt and restores a copy", () => {
   assert.equal(storage.getItem("unrelated"), "preserved");
 });
 
-test("sanitizes restored display fields and totals and removes personal fields from storage", () => {
+test("preserves historical names and prices while sanitizing restored media, totals and personal fields", () => {
   const receipt = makeReceipt();
+  const historical = {
+    ...receipt, subtotalCents: 24690, shippingCents: 500, totalCents: 25190,
+    items: receipt.items.map((item) => ({ ...item, name: "Nome da coleção anterior", unitPriceCents: 12345, lineTotalCents: 12345 })),
+  };
   const unsafe = {
-    ...receipt, ...form, subtotalCents: 1, totalCents: 1, itemCount: 999,
-    items: receipt.items.map((item) => ({ ...item, image: "javascript:alert(1)", name: "<script>", colorLabel: "bad", unitPriceCents: 1, email: form.email })),
+    ...historical, ...form, subtotalCents: 1, totalCents: 1, itemCount: 999,
+    items: historical.items.map((item) => ({ ...item, image: "javascript:alert(1)", colorLabel: "bad", lineTotalCents: 1, email: form.email })),
   };
   const storage = memoryStorage({ [RECEIPT_STORAGE_KEY]: JSON.stringify(unsafe) });
   const store = createReceiptStore({ storage });
-  assert.deepEqual(store.get(), receipt);
-  assert.deepEqual(JSON.parse(storage.getItem(RECEIPT_STORAGE_KEY)), receipt);
+  assert.deepEqual(store.get(), historical);
+  assert.deepEqual(JSON.parse(storage.getItem(RECEIPT_STORAGE_KEY)), historical);
+});
+
+test("rejects invalid historical names, amounts, quantities and duplicate variants", () => {
+  const receipt = makeReceipt();
+  for (const item of [
+    ...[0, -1, 1.5, "100", Infinity, 100000001].map((unitPriceCents) => ({ ...receipt.items[0], unitPriceCents })),
+    ...["", "<script>", "x".repeat(121), null, "bad\u0000name"].map((name) => ({ ...receipt.items[0], name })),
+    ...[0, -1, 11, "1", 1.5].map((quantity) => ({ ...receipt.items[0], quantity })),
+    { ...receipt.items[0], colorId: "unknown" }, { ...receipt.items[0], size: "unknown" },
+  ]) {
+    assert.throws(() => sanitizeReceipt({ ...receipt, items: [item] }));
+  }
+  for (const shippingCents of [-1, 1.5, "500", Infinity, 1000001]) {
+    assert.throws(() => sanitizeReceipt({ ...receipt, shippingCents }));
+  }
+  assert.throws(() => sanitizeReceipt({ ...receipt, items: [receipt.items[0], receipt.items[0]] }));
+  const unavailable = sanitizeReceipt({ ...receipt, items: [{ ...receipt.items[0], size: "GG" }] });
+  assert.equal(unavailable.items[0].size, "GG");
+});
+
+test("keeps receipt prices and names after catalog edits and hiding a product", () => {
+  const original = getProduct(shirt.productId, { includeInactive: true });
+  const storage = memoryStorage();
+  const store = createReceiptStore({ storage });
+  const receipt = makeReceipt();
+  store.save(receipt);
+  try {
+    assert.equal(catalogStore.updateProduct(shirt.productId, { name: "Camisa Renomeada", priceCents: 39900 }).ok, true);
+    const current = createOrderReceipt({ items: [shirt] }, choices, receiptOptions);
+    assert.equal(current.items[0].name, "Camisa Renomeada");
+    assert.equal(current.items[0].unitPriceCents, 39900);
+    assert.equal(catalogStore.updateProduct(shirt.productId, { active: false }).ok, true);
+    assert.throws(() => createOrderReceipt({ items: [shirt] }, choices, receiptOptions));
+    assert.deepEqual(store.get(), receipt);
+    assert.deepEqual(createReceiptStore({ storage }).get(), receipt);
+  } finally {
+    catalogStore.updateProduct(shirt.productId, {
+      name: original.name, description: original.description, priceCents: original.priceCents, active: original.active,
+    });
+  }
 });
 
 test("rejects corrupted stored receipts without throwing or keeping partial items", () => {

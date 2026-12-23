@@ -1,4 +1,4 @@
-import { getProduct } from "./products.js";
+import { catalogStore as defaultCatalogStore } from "./products.js";
 
 export const MAX_ITEM_QUANTITY = 10;
 export const CART_STORAGE_KEY = "vitrine:cart:v1";
@@ -7,7 +7,7 @@ const variantKey = ({ productId, colorId, size }) => JSON.stringify([productId, 
 const serialize = (items) => JSON.stringify({ version: 1, items });
 const failure = (code, message) => ({ ok: false, code, message });
 
-function validateItem(item) {
+function validateItem(item, getProduct) {
   if (!item || typeof item !== "object" || Array.isArray(item)) {
     return failure("invalid_item", "Não foi possível identificar esta peça.");
   }
@@ -35,7 +35,7 @@ function validateItem(item) {
   };
 }
 
-function restoreItems(raw) {
+function restoreItems(raw, getProduct) {
   if (raw === null) return [];
   try {
     const saved = JSON.parse(raw);
@@ -43,7 +43,7 @@ function restoreItems(raw) {
 
     const variants = new Map();
     for (const entry of saved.items) {
-      const result = validateItem(entry);
+      const result = validateItem(entry, getProduct);
       if (!result.ok) continue;
       const key = variantKey(result.item);
       const existing = variants.get(key);
@@ -72,20 +72,24 @@ export function createCartStore(options = {}) {
   let items = [];
   const listeners = new Set();
   const eventTarget = options.eventTarget ?? globalThis.window;
+  const catalogStore = options.catalogStore ?? defaultCatalogStore;
+  const getProduct = (id) => catalogStore.getSnapshot().products.find((product) => product.id === id && product.active);
 
   function getSnapshot() {
-    const resolvedItems = items.map((item) => {
+    const resolvedItems = items.flatMap((item) => {
       const product = getProduct(item.productId);
+      if (!product) return [];
       const color = product.colors.find((option) => option.id === item.colorId);
-      const unitPriceCents = Math.round(product.price * 100);
-      return {
+      if (!color) return [];
+      const unitPriceCents = product.priceCents;
+      return [{
         ...item,
         key: variantKey(item),
         product,
         color,
         unitPriceCents,
         lineTotalCents: unitPriceCents * item.quantity,
-      };
+      }];
     });
     return {
       items: resolvedItems,
@@ -110,27 +114,37 @@ export function createCartStore(options = {}) {
     }
   }
 
-  function refresh() {
-    if (!persistent) return getSnapshot();
+  function refreshCart({ notifyChanges = true } = {}) {
     const previous = serialize(items);
+    if (!persistent) {
+      items = restoreItems(previous, getProduct);
+      if (notifyChanges && previous !== serialize(items)) notify();
+      return getSnapshot();
+    }
     try {
       const raw = storage.getItem(CART_STORAGE_KEY);
-      items = restoreItems(raw);
+      items = restoreItems(raw, getProduct);
       // Remove stale variants and extra saved fields, without touching other keys.
       if (raw !== null && raw !== serialize(items)) persist();
     } catch {
       persistent = false;
+      items = restoreItems(previous, getProduct);
     }
-    if (!persistent || previous !== serialize(items)) notify();
+    if (notifyChanges && (!persistent || previous !== serialize(items))) notify();
     return getSnapshot();
   }
 
+  function refresh() {
+    catalogStore.refresh();
+    return refreshCart();
+  }
+
   function addItem(input) {
-    const result = validateItem(input && { ...input, quantity: input.quantity === undefined ? 1 : input.quantity });
+    // Read the catalog before validating a variant or accepting a revised price.
+    refresh();
+    const result = validateItem(input && { ...input, quantity: input.quantity === undefined ? 1 : input.quantity }, getProduct);
     if (!result.ok) return result;
 
-    // Another tab may have saved a change before its storage event reaches us.
-    refresh();
     const key = variantKey(result.item);
     const existing = items.find((item) => variantKey(item) === key);
     if (existing && existing.quantity + result.item.quantity > MAX_ITEM_QUANTITY) {
@@ -147,7 +161,7 @@ export function createCartStore(options = {}) {
     refresh();
     const existing = items.find((item) => variantKey(item) === key);
     if (!existing) return failure("not_found", "Esta peça não está mais na sua sacola.");
-    const result = validateItem({ ...existing, quantity });
+    const result = validateItem({ ...existing, quantity }, getProduct);
     if (!result.ok) return result;
     if (existing.quantity === quantity) return { ok: true, code: "updated" };
     existing.quantity = quantity;
@@ -173,10 +187,12 @@ export function createCartStore(options = {}) {
 
   function completeCheckout(expectedItems) {
     refresh();
-    const expected = Array.isArray(expectedItems)
-      ? expectedItems.map(({ productId, colorId, size, quantity }) => ({ productId, colorId, size, quantity }))
+    const reviewedFields = ({ productId, colorId, size, quantity, unitPriceCents }) => ({ productId, colorId, size, quantity, unitPriceCents });
+    const expected = Array.isArray(expectedItems) && expectedItems.every((item) => item && typeof item === "object")
+      ? expectedItems.map(reviewedFields)
       : [];
-    if (!items.length || serialize(items) !== serialize(expected)) {
+    const current = getSnapshot().items.map(reviewedFields);
+    if (!current.length || serialize(current) !== serialize(expected)) {
       return failure("cart_changed", "Seu carrinho mudou. Confira o resumo atualizado antes de confirmar.");
     }
     items = [];
@@ -186,6 +202,11 @@ export function createCartStore(options = {}) {
   }
 
   refresh();
+  catalogStore.subscribe(() => {
+    // A catalog edit can change prices/names without changing saved variant data.
+    refreshCart({ notifyChanges: false });
+    notify();
+  });
   eventTarget?.addEventListener("storage", (event) => {
     if (event.key !== null && event.key !== CART_STORAGE_KEY) return;
     if (event.storageArea && event.storageArea !== storage) return;
